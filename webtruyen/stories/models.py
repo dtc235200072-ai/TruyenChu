@@ -30,6 +30,8 @@ class Story(models.Model):
         return self.title
 
 class Chapter(models.Model):
+    views = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
     story = models.ForeignKey(
         Story,
         on_delete=models.CASCADE,

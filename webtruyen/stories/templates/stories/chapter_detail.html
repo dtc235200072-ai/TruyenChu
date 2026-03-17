@@ -49,6 +49,21 @@
             ← Quay lại truyện
         </a>
     </div>
+    <div style="display:flex; justify-content:space-between; margin:20px 0;">
+
+        {% if prev_chapter %}
+            <a href="{% url 'chapter_detail' prev_chapter.id %}">
+                ⬅ Chương {{ prev_chapter.number }}
+            </a>
+        {% endif %}
+
+        {% if next_chapter %}
+            <a href="{% url 'chapter_detail' next_chapter.id %}">
+                Chương {{ next_chapter.number }} ➡
+            </a>
+        {% endif %}
+
+    </div>
 
 </div>
 
