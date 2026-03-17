@@ -1,0 +1,55 @@
+{% extends 'stories/base.html' %}
+
+{% block title %}
+{{ chapter.title }}
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-3 text-center">{{ chapter.title }}</h2>
+
+    <div class="reading-box">
+        {{ chapter.content|linebreaks }}
+    </div>
+
+    {% if audio %}
+        <div class="text-center mt-4">
+            <audio controls>
+                <source src="{{ audio.audio_file.url }}" type="audio/mpeg">
+                Trình duyệt không hỗ trợ audio
+            </audio>
+        </div>
+    {% endif %}
+
+    <hr class="my-4">
+
+    <div class="d-flex justify-content-between">
+        {% if prev_chapter %}
+            <a href="{% url 'chapter_detail' prev_chapter.id %}"
+               class="btn btn-outline-primary">
+                ← Chương trước
+            </a>
+        {% else %}
+            <div></div>
+        {% endif %}
+
+        {% if next_chapter %}
+            <a href="{% url 'chapter_detail' next_chapter.id %}"
+               class="btn btn-outline-primary">
+                Chương sau →
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'story_detail' chapter.story.id %}"
+           class="btn btn-secondary">
+            ← Quay lại truyện
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

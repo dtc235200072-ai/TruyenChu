@@ -1,0 +1,90 @@
+{% extends 'stories/base.html' %}
+
+{% block title %}{{ story.title }}{% endblock %}
+
+{% block content %}
+<style>
+    /* CSS cho phần thông tin truyện */
+    .story-detail-container { display: flex; gap: 30px; margin-top: 30px; background: #fff; padding: 20px; border-radius: 8px; }
+    .story-cover img { width: 220px; border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+    .story-info-right { flex: 1; }
+    .story-info-right h1 { margin-top: 0; color: #333; font-size: 28px; }
+    .btn-read { padding: 10px 20px; border-radius: 20px; text-decoration: none; display: inline-block; font-weight: bold; margin-top: 15px; }
+    .btn-orange { background: #ff7a18; color: white; }
+    .btn-gray { background: #eee; color: #333; margin-left: 10px; }
+
+    /* CSS cho Danh sách chương giống mẫu */
+    .chapter-list-section { margin-top: 40px; background: #fff; padding: 20px; border-radius: 8px; }
+    .chapter-list-title {
+        color: #2980b9; font-size: 18px; font-weight: bold; text-transform: uppercase;
+        border-bottom: 2px solid #2980b9; padding-bottom: 10px; margin-bottom: 0;
+    }
+    .chapter-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .chapter-table th { text-align: left; padding: 12px; color: #555; font-size: 16px; border-bottom: 1px solid #eee; }
+    .chapter-table td { padding: 12px; border-bottom: 1px dotted #eee; font-size: 14px; color: #333; }
+    
+    .col-center { text-align: center; }
+    .col-right { text-align: right; }
+    .text-muted-italic { color: #aaa; font-style: italic; }
+    .text-muted { color: #aaa; }
+    
+    .chapter-link { text-decoration: none; color: #333; }
+    .chapter-link:hover { color: #ff7a18; }
+    .chapter-table tr:hover { background: #f9f9f9; }
+</style>
+
+<div class="story-detail-container">
+    <div class="story-cover">
+        {% if story.cover %}
+            <img src="{{ story.cover.url }}" alt="{{ story.title }}">
+        {% else %}
+            <div style="width:220px; height:300px; background:#eee; display:flex; align-items:center; justify-content:center;">Chưa có ảnh bìa</div>
+        {% endif %}
+    </div>
+
+    <div class="story-info-right">
+        <h1>{{ story.title }}</h1>
+        <p><b>Tác giả:</b> {{ story.author|default:"Đang cập nhật" }}</p>
+        <p><b>Số chương:</b> {{ chapters|length }}</p>
+        <p>
+            <strong>Thể loại:</strong>
+            {% for cat in story.categories.all %}
+                {{ cat.name }}{% if not forloop.last %}, {% endif %}
+            {% empty %} Chưa phân loại {% endfor %}
+        </p>
+        <p><b>Giới thiệu:</b></p>
+        <div style="line-height:1.7; color:#444;">{{ story.description|linebreaks }}</div>
+
+        {% if chapters %}
+            <a href="{% url 'chapter_detail' chapters.0.id %}" class="btn-read btn-orange">📖 Chương 1</a>
+            <a href="{% url 'chapter_detail' chapters.last.id %}" class="btn-read btn-gray">⏭ Chương mới nhất</a>
+        {% endif %}
+    </div>
+</div>
+
+<section class="chapter-list-section">
+    <h2 class="chapter-list-title">☰ DANH SÁCH CHƯƠNG</h2>
+    <table class="chapter-table">
+        <thead>
+            <tr>
+                <th style="width: 50%;">Số chương</th>
+                <th class="col-center" style="width: 30%;">Cập nhật</th>
+                <th class="col-right" style="width: 20%;">Lượt xem</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for chapter in chapters %}
+            <tr>
+                <td>
+                    <a href="{% url 'chapter_detail' chapter.id %}" class="chapter-link">
+                        Chapter {{ chapter.number }}{% if chapter.title %}: {{ chapter.title }}{% endif %}
+                    </a>
+                </td>
+                <td class="col-center text-muted-italic">{{ chapter.created_at|timesince }} trước</td>
+                <td class="col-right text-muted">{{ chapter.views|default:"0" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

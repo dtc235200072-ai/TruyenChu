@@ -1,0 +1,136 @@
+{% extends 'stories/base.html' %}
+
+{% block content %}
+<style>
+    /* Khung bao ngoài form đăng ký */
+    .register-wrapper {
+        max-width: 450px;
+        margin: 60px auto;
+        padding: 0 20px;
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Tiêu đề ĐĂNG KÝ với gạch chân hồng đậm */
+    .register-wrapper h2 {
+        font-size: 26px;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin-bottom: 30px;
+        color: #333;
+        position: relative;
+    }
+    .register-wrapper h2::after {
+        content: "";
+        display: block;
+        width: 50px;
+        height: 4px;
+        background-color: #e91e63; /* Màu hồng đặc trưng */
+        margin-top: 8px;
+    }
+
+    /* Định dạng nhãn và ô nhập liệu */
+    .form-group {
+        margin-bottom: 22px;
+    }
+    .form-group label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: #666;
+        font-size: 15px;
+    }
+    .form-group input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #dbdbdb;
+        border-radius: 4px;
+        font-size: 15px;
+        color: #333;
+        box-sizing: border-box;
+        background-color: #fff;
+        transition: border-color 0.2s;
+    }
+    .form-group input::placeholder {
+        color: #bcbcbc;
+    }
+    .form-group input:focus {
+        outline: none;
+        border-color: #aaa;
+    }
+
+    /* Link điều hướng đăng nhập nằm bên phải */
+    .auth-navigation {
+        text-align: right;
+        margin-bottom: 20px;
+    }
+    .auth-navigation a {
+        color: #3498db;
+        text-decoration: none;
+        font-size: 14px;
+    }
+    .auth-navigation a:hover {
+        text-decoration: underline;
+    }
+
+    /* Nút Đăng ký màu vàng bo góc */
+    .btn-submit-yellow {
+        width: 100%;
+        padding: 14px;
+        background-color: #ffd43b; /* Màu vàng giống ảnh mẫu */
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+        font-size: 16px;
+        color: #444;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+    .btn-submit-yellow:hover {
+        background-color: #fcc419;
+    }
+
+    /* Thông báo lỗi nếu có */
+    .error-msg {
+        color: #e74c3c;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+</style>
+
+<div class="register-wrapper">
+    <h2>Đăng ký</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_username">Name</label>
+            <input type="text" name="username" id="id_username" placeholder="Name" required>
+            {% if form.username.errors %}<div class="error-msg">{{ form.username.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_email">Email</label>
+            <input type="email" name="email" id="id_email" placeholder="Email" required>
+            {% if form.email.errors %}<div class="error-msg">{{ form.email.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_password">Mật khẩu</label>
+            <input type="password" name="password" id="id_password" placeholder="Mật khẩu" required>
+            {% if form.password.errors %}<div class="error-msg">{{ form.password.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_confirm_password">Xác nhận mật khẩu</label>
+            <input type="password" name="confirm_password" id="id_confirm_password" placeholder="Xác nhận mật khẩu" required>
+        </div>
+
+        <div class="auth-navigation">
+            <a href="{% url 'login' %}">Đăng nhập</a>
+        </div>
+
+        <button type="submit" class="btn-submit-yellow">Đăng ký</button>
+    </form>
+</div>
+{% endblock %}

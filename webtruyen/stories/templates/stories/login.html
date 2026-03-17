@@ -1,0 +1,99 @@
+{% extends 'stories/base.html' %}
+
+{% block content %}
+<style>
+    /* Khung bao ngoài */
+    .login-wrapper {
+        max-width: 450px;
+        margin: 60px auto;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    /* Tiêu đề gạch chân hồng */
+    .login-wrapper h2 {
+        font-size: 26px;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin-bottom: 30px;
+        position: relative;
+        color: #333;
+    }
+    .login-wrapper h2::after {
+        content: "";
+        display: block;
+        width: 50px;
+        height: 4px;
+        background-color: #e91e63;
+        margin-top: 8px;
+    }
+
+    /* Cấu trúc các ô nhập liệu */
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: #555;
+    }
+    .form-group input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #dbdbdb;
+        border-radius: 4px;
+        box-sizing: border-box;
+        font-size: 15px;
+    }
+
+    /* Link điều hướng bên phải */
+    .login-nav {
+        text-align: right;
+        margin-bottom: 20px;
+    }
+    .login-nav a {
+        color: #3498db;
+        text-decoration: none;
+        font-size: 14px;
+        margin-left: 15px;
+    }
+
+    /* Nút đăng nhập màu vàng */
+    .btn-login {
+        width: 100%;
+        padding: 14px;
+        background-color: #ffd43b;
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+        font-size: 16px;
+        color: #444;
+        cursor: pointer;
+    }
+</style>
+
+<div class="login-wrapper">
+    <h2>Đăng nhập</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Email</label>
+            <input type="text" name="username" placeholder="Email" required>
+        </div>
+
+        <div class="form-group">
+            <label>Mật khẩu</label>
+            <input type="password" name="password" placeholder="Mật khẩu" required>
+        </div>
+
+        <div class="login-nav">
+            <a href="#">Quên mật khẩu</a>
+            <a href="{% url 'register' %}">Đăng ký</a>
+        </div>
+
+        <button type="submit" class="btn-login">Đăng nhập</button>
+    </form>
+</div>
+{% endblock %}

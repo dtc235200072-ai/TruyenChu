@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Web Đọc Truyện{% endblock %}</title>
+    <meta http-equiv="Content-Language" content="vi">
+    <style>
+        body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f2f2f2;}
+        
+        /* ===== HEADER - Khôi phục thanh ngang chuẩn ===== */
+        .header {background: #ffffff; border-bottom: 1px solid #ddd; width: 100%;}
+        .header-inner {
+            max-width: 1200px;
+            margin: auto;
+            display: flex; 
+            align-items: center; 
+            padding: 10px 20px;
+            height: 60px;
+        }
+
+        .logo {font-size: 26px; font-weight: bold; color: #ff7a18; margin-right: 40px; text-decoration: none; white-space: nowrap;}
+        
+        .menu {display: flex; align-items: center; gap: 20px;}
+        .menu a {color: #333; font-weight: 500; text-decoration: none; white-space: nowrap;}
+        .menu a:hover {color: #ff7a18;}
+
+        /* Ô tìm kiếm bo tròn màu xám nhạt */
+        .search {margin-left: auto; margin-right: 20px;}
+        .search input {
+            padding: 8px 15px; 
+            width: 250px; 
+            border: 1px solid #eee; 
+            border-radius: 20px; 
+            background: #f1f1f1; 
+            outline: none;
+        }
+
+        /* ===== ACCOUNT & DROPDOWN ===== */
+        .mega-dropdown {position: relative; display: inline-block;}
+        .mega-title {cursor: pointer; padding: 10px 5px; font-weight: 500; white-space: nowrap;}
+        
+        .mega-menu {
+            display: none; 
+            position: absolute; 
+            top: 100%; 
+            right: 0; 
+            width: 200px; 
+            background: #fff;
+            border: 1px solid #eee; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12); 
+            z-index: 999; 
+            padding: 10px;
+        }
+        .mega-dropdown:hover .mega-menu {display: block;}
+        
+        .mega-grid {display: flex; flex-direction: column; gap: 8px;}
+        .mega-item {text-decoration: none; color: #222; font-size: 14px; padding: 5px 10px; display: block;}
+        .mega-item:hover {background: #f9f9f9; color: #ff6a00;}
+
+        /* ===== CONTENT ===== */
+        .container {max-width: 1200px; margin: 25px auto; padding: 0 20px;}
+        footer {text-align: center; color: #888; padding: 30px; font-size: 14px;}
+        
+        .site-intro {background: #fff; padding: 40px 0; border-top: 1px solid #eee; margin-top: 50px;}
+        .tag-list a {
+            display: inline-block; margin: 5px 6px 0 0; padding: 6px 12px; 
+            border: 1px solid #ddd; border-radius: 4px; text-decoration: none; 
+            font-size: 14px; color: #333; background: #fafafa;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-inner">
+        <a href="{% url 'story_list' %}" class="logo">📖 TruyệnChữ45</a>
+
+        <nav class="menu">
+            <a href="{% url 'story_list' %}">Danh sách</a>
+            <div class="mega-dropdown">
+                <span class="mega-title">Thể loại ▾</span>
+                <div class="mega-menu" style="width: 520px; left: 0; right: auto;">
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                        {% for cat in all_categories %}
+                            <a class="mega-item" href="{% url 'stories_by_category' cat.slug %}">{{ cat.name }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <form action="{% url 'search_stories' %}" method="GET" class="search">
+            <input type="text" name="q" placeholder="Tìm kiếm truyện..." value="{{ request.GET.q }}">
+        </form>
+
+        <div class="account mega-dropdown">
+            <span class="mega-title">👤 Tài khoản ▾</span>
+            <div class="mega-menu">
+                <div class="mega-grid">
+                    {% if user.is_authenticated %}
+                        <div style="padding: 5px 10px; font-size: 13px; color: #ff7a18; font-weight: bold;">Chào, {{ user.username }}</div>
+                        <hr style="border: 0; border-top: 1px solid #eee; margin: 0;">
+                        <form action="{% url 'logout' %}" method="post" id="logout-form" style="display: none;">
+                            {% csrf_token %}
+                        </form>
+                        <a class="mega-item" href="javascript:void(0)" onclick="document.getElementById('logout-form').submit();">Đăng xuất</a>
+                    {% else %}
+                        <a class="mega-item" href="{% url 'login' %}">Đăng nhập</a>
+                        <a class="mega-item" href="{% url 'register' %}">Đăng ký</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div> </div> {% if messages %}
+<div class="container">
+    {% for message in messages %}
+        <div style="padding: 10px; background: #fff3cd; color: #856404; border: 1px solid #ffeeba; border-radius: 4px; margin-bottom: 10px;">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+<footer class="site-intro">
+    <div class="container">
+        <h2>Web truyện online miễn phí hàng đầu Việt Nam</h2>
+        <div class="tag-list">
+            {% for cat in all_categories|slice:":10" %}
+                <a href="{% url 'stories_by_category' cat.slug %}">{{ cat.name }}</a>
+            {% endfor %}
+        </div>
+        <p style="margin-top: 20px;">© 2026 - TruyệnChữ45</p>
+    </div>
+</footer>
+
+</body>
+</html>
