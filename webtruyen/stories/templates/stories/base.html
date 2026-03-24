@@ -8,8 +8,14 @@
         body {margin: 0;font-family: Arial, Helvetica, sans-serif;background: #f2f2f2;}
 
 /* ===== HEADER ===== */
-        .header {background: rgb(207, 198, 30);backdrop-filter: blur(10px);border-bottom: 1px solid #e68de0;box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-            position: relative;z-index: 2000;
+        .header {
+    background: linear-gradient(135deg, #6edf2c, #42da05);
+    backdrop-filter: blur(10px);
+    border-bottom: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 2000;
 }
 
         .header-inner {max-width: 1200px;margin: auto;display: flex;align-items: center;padding: 10px 20px;height: 60px;}
@@ -64,8 +70,231 @@
 
         .tag-list a {display: inline-block;margin: 5px 6px 0 0;padding: 6px 12px;border: 1px solid #ddd;
             border-radius: 4px;text-decoration: none;font-size: 14px;color: #333;background: #fafafa;}
-            
-    </style>
+        .btn-simple:active {
+    transform: scale(0.95);}
+        .btn-simple {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background: #f8f8f8;
+    cursor: pointer;
+    margin-right: 6px;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.btn-simple:hover {
+    background: #eaeaea;
+}
+.audio-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+
+select {
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+.nav-btn.center {
+    background: #888;
+}
+
+/* nội dung đọc */
+.reading-box {
+    line-height: 1.8;
+    font-size: 18px;
+    margin: 30px 0;
+}
+
+/* gợi ý truyện */
+.story-suggest {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.story-item {
+    width: 120px;
+    text-align: center;
+}
+
+.story-item img {
+    width: 100%;
+    border-radius: 8px;
+}
+
+/* hover */
+.nav-btn:hover {
+    background: linear-gradient(45deg, #e57373, #c0392b);
+}
+
+/* ===== NAV CHUẨN ===== */
+.chapter-nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    margin: 20px 0;
+}
+
+.chapter-nav a,
+.chapter-nav span {
+    text-align: center;
+}
+
+/* ===== BUTTON ===== */
+.nav-btn {
+    padding: 6px 12px;   /* 👈 giảm */
+    font-size: 13px;     /* 👈 nhỏ hơn */
+    border-radius: 6px;
+    text-decoration: none;
+    color: white;
+    font-weight: 500;
+    background: linear-gradient(45deg, #f08a84, #e74c3c);
+    transition: 0.2s;
+    display: inline-block;
+}
+
+/* disable */
+.nav-btn.disabled {
+    background: #ddd;
+    color: #888;
+    pointer-events: none;
+}
+.breadcrumb {
+    color: #777;
+    font-size: 14px;
+}
+
+.follow-list {
+    margin-top: 20px;
+}
+
+.follow-item {
+    display: flex;
+    gap: 15px;
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    background: #fff;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.follow-item img {
+    width: 80px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.follow-item .info {
+    flex: 1;
+}
+
+.follow-item .info a {
+    font-weight: bold;
+    text-decoration: none;
+    color: #333;
+}
+
+.follow-item .info a:hover {
+    color: #ff6600;
+}
+
+.btn-read {
+    background: #2c372c;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.empty-box {
+    margin-top: 20px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 8px;
+    color: #666;
+} 
+.layout {
+    display: flex;
+    gap: 20px;
+}
+
+.main-content {
+    flex: 3;
+}
+
+.sidebar {
+    flex: 1;
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+}
+.top-item {
+    display: flex;            /* 🔥 bắt buộc */
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+.top-item img {
+    width: 50px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+.rank {
+    font-weight: bold;
+    width: 30px;
+    text-align: center;
+    font-size: 16px;
+}
+.tab {
+    display: flex;
+    border-bottom: 2px solid #eee;
+    margin-bottom: 10px;
+}
+
+.tab-item {
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.tab-item.active {
+    border-bottom: 3px solid purple;
+    font-weight: bold;
+}
+.top-item img {
+    width: 50px !important;
+    height: 65px !important;
+}
+.top-info {
+    flex: 1;
+}
+
+.top-info .title {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.top-info .meta {
+    font-size: 12px;
+    color: #888;
+}
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+</style>
 </head>
 <body>
 
@@ -74,14 +303,16 @@
         <a href="{% url 'story_list' %}" class="logo">📖 TruyệnChữ45</a>
 
         <nav class="menu">
-            <a href="{% url 'story_list' %}">Theo dõi</a>
-            <a href="#">Lịch sử</a>
+            <a href="{% url 'followed_stories' %}">Theo dõi</a>
+            <a href="{% url 'reading_history' %}">Lịch sử</a>
             <div class="mega-dropdown">
                 <span class="mega-title">Thể loại ▾</span>
                 <div class="mega-menu" style="width: 520px; left: 0; right: auto;">
                     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
-                        {% for cat in all_categories %}
-                            <a class="mega-item" href="{% url 'stories_by_category' cat.slug %}">{{ cat.name }}</a>
+                        {% for cate in all_categories %}
+                            <a href="{% url 'category' cate.slug %}">
+                                {{ cate.name }}
+                            </a>
                         {% endfor %}
                     </div>
                 </div>
@@ -150,7 +381,7 @@
         <h2>Web truyện online miễn phí hàng đầu Việt Nam</h2>
         <div class="tag-list">
             {% for cat in all_categories|slice:":10" %}
-                <a href="{% url 'stories_by_category' cat.slug %}">{{ cat.name }}</a>
+                <a href="{% url 'category' cat.slug %}">{{ cat.name }}</a>
             {% endfor %}
         </div>
         <p style="margin-top: 20px;">© 2026 - TruyệnChữ45</p>

@@ -151,6 +151,41 @@
     width: 220px;
     border-radius: 8px;
 }
+.btn-read {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: bold;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+/* Đọc từ đầu */
+.btn-read.first {
+    background: linear-gradient(45deg, #ff951b, #6c5ce7);
+}
+
+/* Đọc mới nhất */
+.btn-read.latest {
+    background: linear-gradient(45deg, #ffa13c, #ff4b2b);
+}
+
+/* Hover */
+.btn-read:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+.star {
+    font-size: 22px;
+    cursor: pointer;
+    color: #ccc; /* mặc định xám */
+    transition: 0.2s;
+}
+
+.star.active {
+    color: #f1c40f; /* vàng */
+}
 </style>
 
 <div class="main-layout">
@@ -179,11 +214,60 @@
                 {% endfor %}
             </p>
 
-            <p><b>Lượt xem:</b> --</p>
+            <p><b>Lượt xem:</b> {{ story.views }}</p>
 
+            <div id="rating">
+                <b>Đánh giá:</b>
+                <span id="avg-rating">⭐ {{ avg_rating }}/5</span>
+
+                <div id="stars" style="margin-top:5px;">
+                    {% for i in "12345" %}
+                        <span class="star" data-score="{{ forloop.counter }}">★</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- FOLLOW -->
+            <form action="{% url 'follow_story' story.id %}" method="post">
+                {% csrf_token %}
+                <button style="
+                    background:#e74c3c;
+                    color:white;
+                    padding:8px 15px;
+                    border:none;
+                    border-radius:5px;
+                    cursor:pointer;
+                ">
+                    {% if is_following %}
+                        Bỏ theo dõi
+                    {% else %}
+                        Theo dõi
+                    {% endif %}
+                    ({{ story.followers.count }})
+                </button>
+            </form>
+            {% if chapters %}
+            <div style="margin-top:10px; display:flex; gap:10px;">
+
+                <a href="{% url 'chapter_detail' chapters.first.id %}" class="btn-read first">
+                    Đọc từ đầu
+                </a>
+
+                <a href="{% url 'chapter_detail' chapters.last.id %}" class="btn-read latest">
+                    Đọc mới nhất
+                </a>
+
+            </div>
+            {% endif %}
         </div>
-
-</div>
+        </div>
+<!-- NỘI DUNG TRUYỆN -->
+        <div style="margin-top:20px;">
+            <h3>📖 Nội dung truyện</h3>
+            <p style="line-height:1.6;">
+                {{ story.description|default:"Chưa có nội dung" }}
+            </p>
+        </div>
 
         <!-- CHAPTER -->
         <div class="section">
@@ -213,6 +297,44 @@
 
             </div>
         </div>
+        <div style="margin-top:30px;">
+            <h3>💬 Bình luận</h3>
+
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'add_comment' story.id %}">
+                    {% csrf_token %}
+                    <textarea name="content" placeholder="Nhập bình luận..." 
+                        style="width:100%; padding:10px; border-radius:8px;"></textarea>
+
+                    <button type="submit" style="
+                        margin-top:10px;
+                        padding:8px 15px;
+                        background:#6c5ce7;
+                        color:white;
+                        border:none;
+                        border-radius:5px;
+                    ">
+                        Gửi
+                    </button>
+                </form>
+            {% else %}
+                <p>👉 <a href="{% url 'login' %}">Đăng nhập</a> để bình luận</p>
+            {% endif %}
+        </div>
+        <div style="margin-top:20px;">
+            {% for c in comments %}
+                <div style="border-bottom:1px solid #eee; padding:10px 0;">
+                    <b>{{ c.user.username }}</b> 
+                    <span style="color:#999; font-size:12px;">
+                        {{ c.created_at|timesince }} trước
+                    </span>
+
+                    <p>{{ c.content }}</p>
+                </div>
+            {% empty %}
+                <p>Chưa có bình luận nào</p>
+            {% endfor %}
+        </div>
 
     </div>
 
@@ -229,7 +351,7 @@
 
             <!-- MONTH -->
             <div id="month" class="tab-content active">
-                {% for s in top_stories %}
+                {% for s in top_month %}
                 <div class="top-item">
                     <div class="rank r{{ forloop.counter }}">
                         {{ forloop.counter|stringformat:"02d" }}
@@ -249,7 +371,7 @@
 
 <!-- WEEK -->
             <div id="week" class="tab-content">
-                {% for s in top_stories %}
+                {% for s in top_week %}
                 <div class="top-item">
                     <div class="rank r{{ forloop.counter }}">
                         {{ forloop.counter|stringformat:"02d" }}
@@ -269,7 +391,7 @@
 
 <!-- DAY -->
             <div id="day" class="tab-content">
-                {% for s in top_stories %}
+                {% for s in top_day %}
                 <div class="top-item">
                     <div class="rank r{{ forloop.counter }}">
                         {{ forloop.counter|stringformat:"02d" }}
@@ -287,7 +409,7 @@
                 {% endfor %}
             </div>
         </div>
-    <script>
+<script>
 function switchTab(tab, el) {
     document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
     document.querySelectorAll('.tab-item').forEach(e => e.classList.remove('active'));
@@ -295,5 +417,60 @@ function switchTab(tab, el) {
     document.getElementById(tab).classList.add('active');
     el.classList.add('active');
 }
+
+let stars = document.querySelectorAll('.star');
+let selectedRating = 0; // lưu trạng thái đã chọn
+
+stars.forEach(star => {
+
+    // hover
+    star.addEventListener('mouseover', function() {
+        let score = this.dataset.score;
+
+        stars.forEach(s => {
+            s.classList.remove('active');
+            if (s.dataset.score <= score) {
+                s.classList.add('active');
+            }
+        });
+    });
+
+    // click (lưu lại)
+    star.addEventListener('click', function() {
+        selectedRating = this.dataset.score;
+
+        stars.forEach(s => {
+            s.classList.remove('active');
+            if (s.dataset.score <= selectedRating) {
+                s.classList.add('active');
+            }
+        });
+
+        // gọi AJAX
+        fetch("{% url 'rate_story' story.id %}", {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: "score=" + selectedRating
+        })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('avg-rating').innerText = "⭐ " + data.avg + "/5";
+        });
+    });
+
+});
+
+// ❗ QUAN TRỌNG: khi rời chuột → giữ trạng thái đã chọn
+document.getElementById('stars').addEventListener('mouseleave', function() {
+    stars.forEach(s => {
+        s.classList.remove('active');
+        if (s.dataset.score <= selectedRating) {
+            s.classList.add('active');
+        }
+    });
+});
 </script>
 {% endblock %}

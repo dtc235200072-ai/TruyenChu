@@ -1,9 +1,10 @@
 from django.db import models
 from django.utils.text import slugify
-
+from django.contrib.auth.models import User
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(unique=True, blank=True, null=True)
+    description = models.TextField(blank=True)
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -20,6 +21,13 @@ class Story(models.Model):
     cover = models.ImageField(upload_to='covers/', blank=True, null=True)
     categories = models.ManyToManyField(Category, blank=True)
     author = models.CharField(max_length=100, blank=True, default="Đang cập nhật")
+    views = models.PositiveIntegerField(default=0)  # tổng view truyện
+
+    followers = models.ManyToManyField(
+        User,
+        related_name="followed_stories",
+        blank=True
+    )
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -49,9 +57,44 @@ class Chapter(models.Model):
         return f"Chương {self.number}: {self.title}"
 
 class Audio(models.Model):
-    # Dùng related_name để dễ dàng truy xuất từ Chapter
-    chapter = models.OneToOneField(Chapter, on_delete=models.CASCADE, related_name="audio")
+    chapter = models.ForeignKey(
+        Chapter,
+        on_delete=models.CASCADE,
+        related_name="audios"
+    )
+    voice = models.CharField(max_length=50)
     file = models.FileField(upload_to='audio/', blank=True, null=True)
 
     def __str__(self):
-        return f"Audio - {self.chapter.title}"
+        return f"{self.chapter.id} - {self.voice}"
+    
+class Rating(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    story = models.ForeignKey(Story, on_delete=models.CASCADE, related_name="ratings")
+    score = models.IntegerField()  # 1 -> 5
+
+    class Meta:
+        unique_together = ('user', 'story')
+
+    def __str__(self):
+        return f"{self.user} - {self.story} ({self.score})"
+    
+class Comment(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    story = models.ForeignKey(Story, on_delete=models.CASCADE, related_name="comments")
+
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user} - {self.story}"
+    
+class ReadingHistory(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    story = models.ForeignKey(Story, on_delete=models.CASCADE)
+    chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE)
+
+    last_read = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('user', 'story')

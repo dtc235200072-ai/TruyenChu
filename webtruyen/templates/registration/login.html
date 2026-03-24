@@ -81,6 +81,11 @@
     border-radius: 6px;
     font-weight: bold;
 }
+.login-group input:focus {
+    outline: none;
+    border-color: #ff7a18;
+    box-shadow: 0 0 5px rgba(255,122,24,0.3);
+}
 </style>
 
 <div class="login-container">
@@ -97,7 +102,14 @@
 
         <div class="login-group">
             <label>Mật khẩu</label>
-            <input type="password" name="password" placeholder="Mật khẩu">
+            <div style="position: relative;">
+                <input type="password" name="password" id="password" placeholder="Mật khẩu">
+
+                <span onclick="togglePassword()" 
+                    style="position:absolute; right:12px; top:50%; transform:translateY(-50%); cursor:pointer; color:#888;">
+                    👁
+                </span>
+            </div>
         </div>
 
         <div class="login-links">
@@ -107,9 +119,7 @@
 
         <button type="submit" class="btn-login">Đăng nhập</button>
 
-        <button type="button" class="btn-google">
-            <span style="margin-right:8px;">G</span> Đăng nhập bằng Google
-        </button>
+
         {% if form.errors %}
             <p style="color:red;">Sai tài khoản hoặc mật khẩu</p>
         {% endif %}
@@ -117,5 +127,10 @@
     </form>
 
 </div>
-
+<script>
+function togglePassword() {
+    let input = document.getElementById("password");
+    input.type = input.type === "password" ? "text" : "password";
+}
+</script>
 {% endblock %}

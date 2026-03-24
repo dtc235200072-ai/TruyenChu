@@ -70,17 +70,7 @@
     cursor: pointer;
 }
 
-/* nút google */
-.btn-google {
-    width: 100%;
-    padding: 12px;
-    margin-top: 15px;
-    background: #e74c3c;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
-}
+
 </style>
 
 <div class="login-container">
@@ -107,9 +97,6 @@
 
         <button type="submit" class="btn-login">Đăng nhập</button>
 
-        <button class="btn-google">
-            <span style="margin-right:8px;">G</span> Đăng nhập bằng Google
-        </button>
         {% if form.errors %}
             <p style="color:red;">Sai tài khoản hoặc mật khẩu</p>
         {% endif %}
