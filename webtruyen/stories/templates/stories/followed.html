@@ -1,42 +1,179 @@
-<h3>📖 Lịch sử đọc</h3>
+{% extends 'stories/base.html' %}
+{% block title %}Theo dõi{% endblock %}
 
-{% if not user.is_authenticated %}
+{% block content %}
 
-    <div class="empty-box">
-        <p>🔒 Bạn cần đăng nhập</p>
-        <a href="{% url 'login' %}" class="btn-login">Đăng nhập</a>
-    </div>
+<style>
+.follow-img {
+    width: 80px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+.follow-item a {
+    text-decoration: none;
+}
+.follow-item a:hover {
+    color: #ff6600;
+}
+.follow-item:hover {
+    transform: translateY(-2px);
+    transition: 0.2s;
+}
 
-{% elif histories %}
 
-    {% for h in histories %}
-    <div class="follow-item">
+.btn-read {
+    background: transparent;
+    color: #e74c3c;
+    border: 1px solid #e74c3c;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    text-decoration: none;
+    transition: 0.2s;
+}
+.btn-read:hover {
+    background: #e74c3c;
+    color: #fff;
+}
+</style>
 
-        {% if h.story.cover %}
-            <img src="{{ h.story.cover.url }}">
-        {% endif %}
+<div class="layout">
 
-        <div>
-            <a href="{% url 'story_detail' h.story.id %}">
-                {{ h.story.title }}
-            </a>
+    <div class="main-content">
 
-            <div style="font-size:13px; color:#888;">
-                Đã đọc đến Chapter {{ h.chapter.number }}
+        <h3>❤️ Truyện theo dõi</h3>
+
+        {% if not request.user.is_authenticated %}
+
+            <div class="empty-box">
+                <p>🔒 Bạn cần đăng nhập để xem danh sách theo dõi.</p>
+                <a href="{% url 'login' %}?next={% url 'followed_stories' %}" class="btn-read">Đăng nhập</a>
             </div>
 
-            <a href="{% url 'chapter_detail' h.chapter.id %}">
-                Đọc tiếp →
-            </a>
+        {% else %}
+
+            {% if followed_stories %}
+
+                <div class="follow-list">
+                    {% for story in followed_stories %}
+                        <div class="follow-item">
+
+                            {% if story.cover %}
+                                <img src="{{ story.cover.url }}" class="follow-img" alt="{{ story.title }}">
+                            {% else %}
+                                <img src="/static/no-image.jpg" class="follow-img" alt="Không có ảnh bìa">
+                            {% endif %}
+
+                            <div class="info">
+                                <a href="{% url 'story_detail' story.id %}">{{ story.title }}</a>
+                                <div style="font-size:13px;color:#888;margin-top:4px;">✍️ {{ story.author }}</div>
+                                <div style="font-size:13px;color:#888;">
+                                    📚
+                                    {% for c in story.categories.all %}
+                                        {{ c.name }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <div style="font-size:13px;color:#888;">👁 {{ story.views }} lượt xem</div>
+                                <a href="{% url 'story_detail' story.id %}" class="btn-read" style="display:inline-block;margin-top:8px;">Xem truyện →</a>
+                            </div>
+
+                        </div>
+                    {% endfor %}
+                </div>
+
+            {% else %}
+
+                <div class="empty-box">
+                    <p>📭 Bạn chưa theo dõi truyện nào.</p>
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+
+    <div class="sidebar">
+        <div class="top-sidebar">
+            <div class="top-tabs">
+                <div class="tab-btn active" onclick="switchTop(event, 'top-month')">Top Tháng</div>
+                <div class="tab-btn" onclick="switchTop(event, 'top-week')">Top Tuần</div>
+                <div class="tab-btn" onclick="switchTop(event, 'top-day')">Top Ngày</div>
+            </div>
+
+            <div class="top-content">
+
+                <div id="top-month" class="top-pane active">
+                    {% for s in top_month %}
+                    <div class="top-item">
+                        <div class="rank-num rank-{{ forloop.counter }}">{{ forloop.counter|stringformat:"02d" }}</div>
+                        {% if s.cover %}
+                            <img src="{{ s.cover.url }}" class="top-thumb" alt="{{ s.title }}">
+                        {% else %}
+                            <img src="/static/no-image.jpg" class="top-thumb" alt="Không có ảnh">
+                        {% endif %}
+                        <div class="top-info-box">
+                            <a href="{% url 'story_detail' s.id %}" class="top-name-link">{{ s.title|truncatechars:25 }}</a>
+                            <div class="top-chap">{{ s.chapters.count }} chương</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                        <p style="color:#888;font-size:13px;padding:10px;">Chưa có dữ liệu.</p>
+                    {% endfor %}
+                </div>
+
+                <div id="top-week" class="top-pane">
+                    {% for s in top_week %}
+                    <div class="top-item">
+                        <div class="rank-num rank-{{ forloop.counter }}">{{ forloop.counter|stringformat:"02d" }}</div>
+                        {% if s.cover %}
+                            <img src="{{ s.cover.url }}" class="top-thumb" alt="{{ s.title }}">
+                        {% else %}
+                            <img src="/static/no-image.jpg" class="top-thumb" alt="Không có ảnh">
+                        {% endif %}
+                        <div class="top-info-box">
+                            <a href="{% url 'story_detail' s.id %}" class="top-name-link">{{ s.title|truncatechars:25 }}</a>
+                            <div class="top-chap">{{ s.chapters.count }} chương</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                        <p style="color:#888;font-size:13px;padding:10px;">Chưa có dữ liệu.</p>
+                    {% endfor %}
+                </div>
+
+                <div id="top-day" class="top-pane">
+                    {% for s in top_day %}
+                    <div class="top-item">
+                        <div class="rank-num rank-{{ forloop.counter }}">{{ forloop.counter|stringformat:"02d" }}</div>
+                        {% if s.cover %}
+                            <img src="{{ s.cover.url }}" class="top-thumb" alt="{{ s.title }}">
+                        {% else %}
+                            <img src="/static/no-image.jpg" class="top-thumb" alt="Không có ảnh">
+                        {% endif %}
+                        <div class="top-info-box">
+                            <a href="{% url 'story_detail' s.id %}" class="top-name-link">{{ s.title|truncatechars:25 }}</a>
+                            <div class="top-chap">{{ s.chapters.count }} chương</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                        <p style="color:#888;font-size:13px;padding:10px;">Chưa có dữ liệu.</p>
+                    {% endfor %}
+                </div>
+
+            </div>
         </div>
-
-    </div>
-    {% endfor %}
-
-{% else %}
-
-    <div class="empty-box">
-        <p>📭 Chưa có lịch sử đọc</p>
     </div>
 
-{% endif %}
+</div>
+
+<script defer>
+function switchTop(evt, tabId) {
+    document.querySelectorAll('.top-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    evt.currentTarget.classList.add('active');
+}
+</script>
+
+{% endblock %}

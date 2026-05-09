@@ -3,54 +3,168 @@
 {% block title %}Tìm kiếm{% endblock %}
 
 {% block content %}
+<style>
+    .story-item {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+}
 
-<div class="main-layout">
+.story-item img {
+    width: 110px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 6px;
+}
 
-    <!-- LEFT -->
-    <div class="main-content">
+.story-info {
+    flex: 1;
+}
 
-        <h2>
-            🔍 Kết quả cho: 
-            <span style="color:#ff7a18;">"{{ search_query }}"</span>
-        </h2>
+.story-info h5 {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
 
-        {% if stories %}
-        <div class="story-grid">
-            {% for story in stories %}
-            <div class="story-card">
+.story-info p {
+    margin: 2px 0;
+    font-size: 14px;
+    color: #555;
+}
+.top-item {
+    align-items: flex-start;
+}
 
-                <a href="{% url 'story_detail' story.id %}">
-                    <img src="{{ story.cover.url }}">
-                </a>
+.top-rank {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #ddd;
+    color: #333;
+    text-align: center;
+    line-height: 28px;
+    font-weight: bold;
+    margin-right: 10px;
+    font-size: 14px;
+}
 
-                <div class="story-title">
-                    {{ story.title }}
+.top-1 { background: #ff4d4f; color: white; }
+.top-2 { background: #faad14; color: white; }
+.top-3 { background: #52c41a; color: white; }
+
+.top-title {
+    font-weight: 600;
+    color: #333;
+    text-decoration: none;
+}
+
+.top-title:hover {
+    color: #ff6600;
+}
+
+.top-category {
+    font-size: 13px;
+}
+</style>
+<div class="container mt-4">
+    <div class="row g-4">
+
+        <!-- LEFT -->
+        <div class="col-lg-8 col-md-12">
+
+            <div class="bg-white p-4 rounded shadow-sm">
+
+                <h5>TÌM KIẾM TRUYỆN: "<span class="text-danger">{{ query }}</span>"</h5>
+                <p>Có {{ total }} kết quả được tìm thấy.</p>
+
+                <hr>
+
+                {% for story in stories %}
+                <div class="d-flex mb-4">
+
+                    <!-- ẢNH -->
+                    <img src="{{ story.cover.url }}" width="120" height="160"
+                         style="object-fit:cover; border-radius:8px;">
+
+                    <!-- INFO -->
+                    <div class="ms-3">
+
+                        <div class="text-muted small">
+
+                        <div>
+                            <b>Tác giả :</b> {{ story.author }}
+                        </div>
+
+                        <div>
+                            <b>Thể loại :</b>
+                            {% for c in story.categories.all %}
+                                {{ c.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <div>
+                            <b>Số chương :</b> {{ story.chapter_count }}
+                        </div>
+
+                        <div>
+                            <b>Lượt xem :</b> {{ story.views }}
+                        </div>
+
+                    </div>
+                    </div>
                 </div>
 
+                <hr>
+
+                {% empty %}
+                    <p>Không tìm thấy truyện</p>
+                {% endfor %}
+
             </div>
-            {% endfor %}
+
         </div>
-        {% else %}
-            <p>Không tìm thấy kết quả</p>
-        {% endif %}
+
+        <!-- RIGHT -->
+        <div class="col-lg-4 col-md-12">
+
+            <div class="bg-white p-3 rounded shadow-sm position-sticky" style="top:80px;">
+                <h5 class="fw-bold text-warning mb-3">
+                    🔥 TOP Truyện Đề Cử
+                </h5>
+
+                <ul class="list-unstyled">
+
+                {% for s in top_stories %}
+                <li class="top-item d-flex mb-3">
+
+                    <!-- SỐ -->
+                    <div class="top-rank 
+                        {% if forloop.counter <= 3 %}top-{{ forloop.counter }}{% endif %}">
+                        {{ forloop.counter }}
+                    </div>
+
+                    <!-- INFO -->
+                    <div class="top-info">
+                        <a href="{% url 'story_detail' s.id %}" class="top-title">
+                            {{ s.title|truncatechars:40 }}
+                        </a>
+
+                        <div class="top-category text-muted small">
+                            {% for c in s.categories.all %}
+                                {{ c.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </li>
+                {% endfor %}
+
+            </ul>
+            </div>
+
+        </div>
 
     </div>
-
-    <!-- RIGHT SIDEBAR -->
-    <div class="sidebar">
-        <h3>Thể loại</h3>
-
-        <div class="category-list">
-            <a href="{% url 'story_list' %}" class="cat-item all">Tất cả</a>
-
-            {% for cat in all_categories %}
-                <a href="{% url 'stories_by_category' cat.slug %}" class="cat-item">
-                    {{ cat.name }}
-                </a>
-            {% endfor %}
-        </div>
-    </div>
-
 </div>
 
 {% endblock %}

@@ -107,176 +107,169 @@
 </div>
 <script>
 let isPlaying = false;
-let isAuto = false;
 let speed = 1;
 let nextChapterUrl = "{% if next_chapter %}{% url 'chapter_detail' next_chapter.id %}{% endif %}";
-console.log("Next URL:", nextChapterUrl);
 let audioQueue = [];
 let player;
-
-function playNext(resumeTime = 0) {
+let isPaused = false;
+function playNext() {
     if (audioQueue.length === 0) return;
 
     let url = audioQueue.shift();
-
+    player.pause();
     player.src = url;
+    player.load();
     player.playbackRate = speed;
 
-    player.onloadedmetadata = () => {
-        if (resumeTime > 0) {
-            player.currentTime = resumeTime; // 🔥 set lại vị trí
-            resumeTime = 0;
-        }
-    };
+    player.addEventListener("canplaythrough", function handler() {
+        player.removeEventListener("canplaythrough", handler);
+        player.play().catch(err => console.log("PLAY ERROR:", err));
+    });
 
     player.onended = function () {
-        console.log("ENDED AUDIO");
-
         if (audioQueue.length > 0) {
-            playNext(); // 🔥 vẫn đang phát → không đổi nút
+            playNext();
         } else {
-            let btn = document.getElementById("playBtn");
-            btn.innerText = "▶️ Nghe";
+            document.getElementById("playBtn").innerText = "▶️ Nghe";
             isPlaying = false;
-
-            console.log("GO NEXT:", nextChapterUrl);
-
             if (localStorage.getItem("autoPlay") === "true" && nextChapterUrl) {
                 localStorage.removeItem("audio_time_{{ chapter.id }}");
                 window.location.href = nextChapterUrl;
             }
         }
     };
-
-    player.play();
 }
 
-function pauseAudio() { player.pause();}
-function resumeAudio() { player.play();}
-
-
-function changeSpeed(val) {
-    speed = val;
-    if (player) {
-        player.playbackRate = speed;
-    }
-}
-function playAudio(resumeTime = 0) {
-    player.currentTime = 0;
-
-    let voice = document.getElementById("voice").value;
-    console.log("VOICE", voice);
-    localStorage.setItem("voice", voice);
-    let btn = document.getElementById("playBtn");
-    btn.innerText = "⏸ Dừng";
-    isPlaying = true;
-
+function fetchAndPlay(voice, resumeTime = 0) {
     fetch("/tts/", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            chapter_id: "{{ chapter.id }}",
-            voice: voice
-        })
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chapter_id: "{{ chapter.id }}", voice: voice })
     })
     .then(res => res.json())
     .then(data => {
-        if (data.urls) {
-            audioQueue = data.urls;
+        if (data.urls && data.urls.length > 0) {
+            audioQueue = [...data.urls];
         } else if (data.url) {
             audioQueue = [data.url];
         } else {
-            alert("Không có audio");
+            isPlaying = false;
+            document.getElementById("playBtn").innerText = "▶️ Nghe";
             return;
         }
 
-        playNext(resumeTime);
+        let url = audioQueue.shift();
+        player.pause();
+        player.src = url;
+        player.load();
+        player.playbackRate = speed;
+
+        player.addEventListener("canplaythrough", function handler() {
+            player.removeEventListener("canplaythrough", handler);
+            if (resumeTime > 0) player.currentTime = resumeTime;
+            player.play().catch(err => console.log("PLAY ERROR:", err));
+        });
+
+        player.onended = function () {
+            if (audioQueue.length > 0) {
+                playNext();
+            } else {
+                document.getElementById("playBtn").innerText = "▶️ Nghe";
+                isPlaying = false;
+                if (localStorage.getItem("autoPlay") === "true" && nextChapterUrl) {
+                    localStorage.removeItem("audio_time_{{ chapter.id }}");
+                    window.location.href = nextChapterUrl;
+                }
+            }
+        };
+    })
+    .catch(err => {
+        console.log("FETCH ERROR:", err);
+        isPlaying = false;
+        document.getElementById("playBtn").innerText = "▶️ Nghe";
     });
 }
-window.onload = () => {
 
-    player = document.getElementById("player");
-    player.ontimeupdate = () => {
-        localStorage.setItem("audio_time_{{ chapter.id }}", player.currentTime);
-    };
- 
-
-    // load giọng
-    let savedVoice = localStorage.getItem("voice");
-    if (savedVoice) {
-        document.getElementById("voice").value = savedVoice;
-    }
-
-    // load auto
-    let autoPlay = localStorage.getItem("autoPlay");
-
-    if (autoPlay === "true") {
-        isAuto = true;
-        document.getElementById("autoBtn").innerText = "🔊 Auto đọc: ON";
-        isPlaying = true;
-        playAudio();
-    } else {
-        let savedTime = localStorage.getItem("audio_time_{{ chapter.id }}");
-        if (savedTime) {
-            player.currentTime = savedTime;
-        }
-    }
-
-    // 🔥 đặt event ở đây luôn (an toàn)
-    document.getElementById("voice").addEventListener("change", function () {
-
-        if (!isPlaying) return;
-
-        let currentTime = player.currentTime;
-
-        playAudio(currentTime);
-    });
-};
-function stopAudio() {
-    player.pause();
-    player.currentTime = 0;
+function playAudio() {
+    let voice = document.getElementById("voice").value;
+    localStorage.setItem("voice", voice);
+    document.getElementById("playBtn").innerText = "⏸ Dừng";
+    isPlaying = true;
     audioQueue = [];
-
-    localStorage.removeItem("autoPlay"); // 🔥 thêm
+    fetchAndPlay(voice, 0);
 }
 
-
+function changeSpeed(val) {
+    speed = parseFloat(val);
+    if (player) player.playbackRate = speed;
+}
 function toggleAudio() {
-    let btn = document.getElementById("playBtn");
-
     if (!isPlaying) {
-        if (player.src) {
-            player.play();
+        if (isPaused) {
+            // ✅ Đang pause → resume tiếp đúng chỗ
+            player.play().catch(err => console.log("PLAY ERROR:", err));
+            document.getElementById("playBtn").innerText = "⏸ Dừng";
+            isPlaying = true;
+            isPaused = false;
         } else {
+            // Chưa phát lần nào → tạo mới
             playAudio();
         }
-
-        btn.innerText = "⏸ Dừng";
-        isPlaying = true;
-
     } else {
         player.pause();
-
-        btn.innerText = "▶️ Nghe";
+        document.getElementById("playBtn").innerText = "▶️ Nghe";
         isPlaying = false;
+        isPaused = true; // ✅ đánh dấu đang pause
     }
 }
 
 function toggleAuto() {
     let btn = document.getElementById("autoBtn");
-
     let isAuto = localStorage.getItem("autoPlay") === "true";
 
     if (!isAuto) {
         btn.innerText = "🔊 Auto đọc: ON";
         localStorage.setItem("autoPlay", "true");
-        playAudio();
+        // ✅ Nếu chưa phát thì mới bắt đầu, đang phát rồi thì giữ nguyên
+        if (!isPlaying) {
+            playAudio();
+        }
     } else {
         btn.innerText = "🔇 Auto đọc: OFF";
         localStorage.removeItem("autoPlay");
     }
 }
+window.onload = () => {
+    player = document.getElementById("player");
+
+    player.ontimeupdate = () => {
+        localStorage.setItem("audio_time_{{ chapter.id }}", player.currentTime);
+    };
+
+    let savedVoice = localStorage.getItem("voice");
+    if (savedVoice) document.getElementById("voice").value = savedVoice;
+
+    if (localStorage.getItem("autoPlay") === "true") {
+        document.getElementById("autoBtn").innerText = "🔊 Auto đọc: ON";
+        isPlaying = true;
+        playAudio();
+    } else {
+        let savedTime = localStorage.getItem("audio_time_{{ chapter.id }}");
+        if (savedTime) player.currentTime = savedTime;
+    }
+
+    // ✅ Đổi giọng: luôn tạo mới audio, phát tiếp từ vị trí đang nghe
+    document.getElementById("voice").addEventListener("change", function () {
+        let newVoice = this.value;
+        localStorage.setItem("voice", newVoice);
+        if (!isPlaying) return;
+
+        let currentTime = player.currentTime;
+        player.pause();
+        audioQueue = [];
+
+        fetchAndPlay(newVoice, currentTime);
+    });
+};
 </script>
 {% endblock %}

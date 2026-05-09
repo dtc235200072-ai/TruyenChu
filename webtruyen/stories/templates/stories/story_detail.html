@@ -179,12 +179,12 @@
 .star {
     font-size: 22px;
     cursor: pointer;
-    color: #ccc; /* mặc định xám */
+    color: #ccc; 
     transition: 0.2s;
 }
 
 .star.active {
-    color: #f1c40f; /* vàng */
+    color: #f1c40f; 
 }
 </style>
 
@@ -352,60 +352,60 @@
             <!-- MONTH -->
             <div id="month" class="tab-content active">
                 {% for s in top_month %}
-                <div class="top-item">
-                    <div class="rank r{{ forloop.counter }}">
-                        {{ forloop.counter|stringformat:"02d" }}
+                <a href="{% url 'story_detail' s.id %}" style="text-decoration:none; color:inherit;">
+                    <div class="top-item">
+                        <div class="rank r{{ forloop.counter }}">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </div>
+                        {% if s.cover %}
+                            <img src="{{ s.cover.url }}">
+                        {% endif %}
+                        <div class="top-info">
+                            <div class="title">{{ s.title|truncatechars:25 }}</div>
+                            <div class="top-chap">{{ s.chapters.count }} chương</div>
+                        </div>
                     </div>
-
-                    {% if s.cover %}
-                        <img src="{{ s.cover.url }}">
-                    {% endif %}
-
-                    <div class="top-info">
-                        <div class="title">{{ s.title|truncatechars:25 }}</div>
-                        <div class="meta">Chapter mới</div>
-                    </div>
-                </div>
+                </a>
                 {% endfor %}
             </div>
 
-<!-- WEEK -->
+            <!-- WEEK -->
             <div id="week" class="tab-content">
                 {% for s in top_week %}
-                <div class="top-item">
-                    <div class="rank r{{ forloop.counter }}">
-                        {{ forloop.counter|stringformat:"02d" }}
+                <a href="{% url 'story_detail' s.id %}" style="text-decoration:none; color:inherit;">
+                    <div class="top-item">
+                        <div class="rank r{{ forloop.counter }}">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </div>
+                        {% if s.cover %}
+                            <img src="{{ s.cover.url }}">
+                        {% endif %}
+                        <div class="top-info">
+                            <div class="title">{{ s.title|truncatechars:25 }}</div>
+                            <div class="top-chap">{{ s.chapters.count }} chương</div>
+                        </div>
                     </div>
-
-                    {% if s.cover %}
-                        <img src="{{ s.cover.url }}">
-                    {% endif %}
-
-                    <div class="top-info">
-                        <div class="title">{{ s.title|truncatechars:25 }}</div>
-                        <div class="meta">Chapter mới</div>
-                    </div>
-                </div>
+                </a>
                 {% endfor %}
             </div>
 
-<!-- DAY -->
+            <!-- DAY -->
             <div id="day" class="tab-content">
                 {% for s in top_day %}
-                <div class="top-item">
-                    <div class="rank r{{ forloop.counter }}">
-                        {{ forloop.counter|stringformat:"02d" }}
+                <a href="{% url 'story_detail' s.id %}" style="text-decoration:none; color:inherit;">
+                    <div class="top-item">
+                        <div class="rank r{{ forloop.counter }}">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </div>
+                        {% if s.cover %}
+                            <img src="{{ s.cover.url }}">
+                        {% endif %}
+                        <div class="top-info">
+                            <div class="title">{{ s.title|truncatechars:25 }}</div>
+                            <div class="top-chap">{{ s.chapters.count }} chương</div>
+                        </div>
                     </div>
-
-                    {% if s.cover %}
-                        <img src="{{ s.cover.url }}">
-                    {% endif %}
-
-                    <div class="top-info">
-                        <div class="title">{{ s.title|truncatechars:25 }}</div>
-                        <div class="meta">Chapter mới</div>
-                    </div>
-                </div>
+                </a>
                 {% endfor %}
             </div>
         </div>

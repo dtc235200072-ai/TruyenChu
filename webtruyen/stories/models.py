@@ -93,7 +93,6 @@ class ReadingHistory(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     story = models.ForeignKey(Story, on_delete=models.CASCADE)
     chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE)
-
     last_read = models.DateTimeField(auto_now=True)
 
     class Meta:

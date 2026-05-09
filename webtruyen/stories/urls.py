@@ -19,4 +19,7 @@ urlpatterns = [
     path('lich-su/', views.reading_history, name='reading_history'),
     path('register/', register_view, name='register'),
     path('the-loai/<slug:slug>/', views.category_view, name='category'),
+    path('search/', views.search_stories, name='search'),
+    path('category/<slug:slug>/', views.category_view, name='stories_by_category'),
+    path('clear-audio/', views.clear_audio_cache, name='clear_audio_cache'),
 ]
